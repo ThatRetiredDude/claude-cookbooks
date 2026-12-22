@@ -108,6 +108,12 @@ jobs:
             echo "❌ Linting issues found in changed files" >> $GITHUB_STEP_SUMMARY
             echo "has_lint_issues=true" >> $GITHUB_OUTPUT
             echo "$CHANGED_FILES" | xargs uv run ruff check 2>&1 | tee lint_output.txt || true
+            DELIM="EOF_$(openssl rand -hex 16)"
+            {
+              echo "lint_output<<${DELIM}"
+              cat lint_output.txt
+              echo "${DELIM}"
+            } >> "$GITHUB_OUTPUT"
             exit 1
           fi
         continue-on-error: true
